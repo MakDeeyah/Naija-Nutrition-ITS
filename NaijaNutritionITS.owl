@@ -1,0 +1,1670 @@
+<?xml version="1.0"?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+         xmlns:xsd="http://www.w3.org/2001/XMLSchema#"
+         xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+         xmlns:owl="http://www.w3.org/2002/07/owl#"
+         xml:base="http://www.semanticweb.org/naija-nutrition-its"
+         xmlns="http://www.semanticweb.org/naija-nutrition-its#">
+
+<owl:Ontology rdf:about="http://www.semanticweb.org/naija-nutrition-its">
+  <rdfs:label xml:lang="en">Naija Nutrition ITS ontology</rdfs:label>
+  <rdfs:comment xml:lang="en">Ontology for an Intelligent Tutoring System that teaches junior secondary school learners in Nigeria to identify food classes and build balanced meals from local foods. Structured as domain, learner and tutoring models (after Chang et al., 2020). Food-to-nutrient links are simplified 'good source of' links for teaching; they should be checked against the West Africa Food Composition Table 2019 and the Nigerian Food Composition Table 2017 (the sources used by Uzokwe et al., 2024). Deficiency signs follow Chaturvedi and Batra Guin (2021). Food naming ideas follow FoodOn (Dooley et al., 2018).</rdfs:comment>
+  <owl:versionInfo rdf:datatype="http://www.w3.org/2001/XMLSchema#string">1.0 (December 2026)</owl:versionInfo>
+</owl:Ontology>
+
+<owl:ObjectProperty rdf:about="#hasComponent">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#TransitiveProperty"/>
+  <rdfs:label xml:lang="en">has component</rdfs:label>
+  <rdfs:comment xml:lang="en">General part-of link: a meal has foods, a dish has ingredients. Transitive.</rdfs:comment>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#containsFood">
+  <rdfs:subPropertyOf rdf:resource="#hasComponent"/>
+  <rdfs:domain rdf:resource="#Meal"/>
+  <rdfs:range rdf:resource="#Food"/>
+  <rdfs:label xml:lang="en">contains food</rdfs:label>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#hasIngredient">
+  <rdfs:subPropertyOf rdf:resource="#hasComponent"/>
+  <rdfs:domain rdf:resource="#MixedDish"/>
+  <rdfs:range rdf:resource="#Food"/>
+  <rdfs:label xml:lang="en">has ingredient</rdfs:label>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#providesNutrient">
+  <rdfs:range rdf:resource="#Nutrient"/>
+  <owl:inverseOf rdf:resource="#nutrientProvidedBy"/>
+  <owl:propertyChainAxiom>
+    <rdf:Description>
+      <rdf:first rdf:resource="#hasComponent"/>
+      <rdf:rest>
+        <rdf:Description>
+          <rdf:first rdf:resource="#providesNutrient"/>
+          <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+        </rdf:Description>
+      </rdf:rest>
+    </rdf:Description>
+  </owl:propertyChainAxiom>
+  <rdfs:label xml:lang="en">provides nutrient</rdfs:label>
+  <rdfs:comment xml:lang="en">The food (or dish, or meal) is a good source of this nutrient. Dishes and meals get their nutrients from their components through a property chain.</rdfs:comment>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#nutrientProvidedBy">
+  <rdfs:domain rdf:resource="#Nutrient"/>
+  <owl:inverseOf rdf:resource="#providesNutrient"/>
+  <rdfs:label xml:lang="en">nutrient provided by</rdfs:label>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#preventsDeficiency">
+  <rdfs:domain rdf:resource="#Nutrient"/>
+  <rdfs:range rdf:resource="#DeficiencyCondition"/>
+  <owl:inverseOf rdf:resource="#causedByLackOf"/>
+  <rdfs:label xml:lang="en">prevents deficiency</rdfs:label>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#causedByLackOf">
+  <rdfs:domain rdf:resource="#DeficiencyCondition"/>
+  <rdfs:range rdf:resource="#Nutrient"/>
+  <owl:inverseOf rdf:resource="#preventsDeficiency"/>
+  <rdfs:label xml:lang="en">caused by lack of</rdfs:label>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#helpsPrevent">
+  <rdfs:range rdf:resource="#DeficiencyCondition"/>
+  <owl:propertyChainAxiom>
+    <rdf:Description>
+      <rdf:first rdf:resource="#providesNutrient"/>
+      <rdf:rest>
+        <rdf:Description>
+          <rdf:first rdf:resource="#preventsDeficiency"/>
+          <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+        </rdf:Description>
+      </rdf:rest>
+    </rdf:Description>
+  </owl:propertyChainAxiom>
+  <rdfs:label xml:lang="en">helps prevent</rdfs:label>
+  <rdfs:comment xml:lang="en">Inferred: food provides a nutrient that prevents this deficiency.</rdfs:comment>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#hasMealType">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:domain rdf:resource="#Meal"/>
+  <rdfs:range rdf:resource="#MealType"/>
+  <rdfs:label xml:lang="en">has meal type</rdfs:label>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#hasMastered">
+  <rdfs:domain rdf:resource="#Learner"/>
+  <rdfs:range rdf:resource="#LearningObjective"/>
+  <rdfs:label xml:lang="en">has mastered</rdfs:label>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#hasAttempt">
+  <rdfs:domain rdf:resource="#Learner"/>
+  <rdfs:range rdf:resource="#Attempt"/>
+  <rdfs:label xml:lang="en">has attempt</rdfs:label>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#attemptedQuestion">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:domain rdf:resource="#Attempt"/>
+  <rdfs:range rdf:resource="#Question"/>
+  <rdfs:label xml:lang="en">attempted question</rdfs:label>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#showsMisconception">
+  <rdfs:domain rdf:resource="#Learner"/>
+  <rdfs:range rdf:resource="#Misconception"/>
+  <rdfs:label xml:lang="en">shows misconception</rdfs:label>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#builtMeal">
+  <rdfs:domain rdf:resource="#Learner"/>
+  <rdfs:range rdf:resource="#Meal"/>
+  <rdfs:label xml:lang="en">built meal</rdfs:label>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#hasPrerequisite">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#TransitiveProperty"/>
+  <rdfs:domain rdf:resource="#LearningObjective"/>
+  <rdfs:range rdf:resource="#LearningObjective"/>
+  <rdfs:label xml:lang="en">has prerequisite</rdfs:label>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#assessesObjective">
+  <rdfs:domain rdf:resource="#Question"/>
+  <rdfs:range rdf:resource="#LearningObjective"/>
+  <rdfs:label xml:lang="en">assesses objective</rdfs:label>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#hasHint">
+  <rdfs:domain rdf:resource="#Question"/>
+  <rdfs:range rdf:resource="#Hint"/>
+  <rdfs:label xml:lang="en">has hint</rdfs:label>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#targetsMisconception">
+  <rdfs:domain rdf:resource="#Question"/>
+  <rdfs:range rdf:resource="#Misconception"/>
+  <rdfs:label xml:lang="en">targets misconception</rdfs:label>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#aboutNutrient">
+  <rdfs:domain rdf:resource="#Misconception"/>
+  <rdfs:range rdf:resource="#Nutrient"/>
+  <rdfs:label xml:lang="en">about nutrient</rdfs:label>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#aboutFood">
+  <rdfs:range rdf:resource="#Food"/>
+  <rdfs:label xml:lang="en">about food</rdfs:label>
+</owl:ObjectProperty>
+
+<owl:DatatypeProperty rdf:about="#description">
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  <rdfs:label xml:lang="en">description</rdfs:label>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#functionInBody">
+  <rdfs:domain rdf:resource="#Nutrient"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  <rdfs:label xml:lang="en">function in body</rdfs:label>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#signsAndSymptoms">
+  <rdfs:domain rdf:resource="#DeficiencyCondition"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  <rdfs:label xml:lang="en">signs and symptoms</rdfs:label>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#questionText">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:domain rdf:resource="#Question"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  <rdfs:label xml:lang="en">question text</rdfs:label>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#answerOptions">
+  <rdfs:domain rdf:resource="#MultipleChoiceQuestion"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  <rdfs:label xml:lang="en">answer option</rdfs:label>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#correctAnswer">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:domain rdf:resource="#Question"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  <rdfs:label xml:lang="en">correct answer</rdfs:label>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#difficultyLevel">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:domain rdf:resource="#Question"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+  <rdfs:label xml:lang="en">difficulty level (1 = easy, 3 = hard)</rdfs:label>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#hintText">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:domain rdf:resource="#Hint"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  <rdfs:label xml:lang="en">hint text</rdfs:label>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#feedbackText">
+  <rdfs:domain rdf:resource="#Misconception"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  <rdfs:label xml:lang="en">feedback text</rdfs:label>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#learnerName">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:domain rdf:resource="#Learner"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  <rdfs:label xml:lang="en">learner name</rdfs:label>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#ageYears">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:domain rdf:resource="#Learner"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+  <rdfs:label xml:lang="en">age in years</rdfs:label>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#isCorrect">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:domain rdf:resource="#Attempt"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean"/>
+  <rdfs:label xml:lang="en">is correct</rdfs:label>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#attemptTime">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:domain rdf:resource="#Attempt"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#dateTime"/>
+  <rdfs:label xml:lang="en">attempt time</rdfs:label>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#masteryScore">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:domain rdf:resource="#Learner"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label xml:lang="en">mastery score (0 to 1)</rdfs:label>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#objectiveOrder">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:domain rdf:resource="#LearningObjective"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+  <rdfs:label xml:lang="en">objective order</rdfs:label>
+</owl:DatatypeProperty>
+
+<owl:AnnotationProperty rdf:about="#localName"/>
+
+<owl:AnnotationProperty rdf:about="#sourceNote"/>
+
+<owl:Class rdf:about="#DomainConcept">
+  <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+  <rdfs:label xml:lang="en">Domain concept</rdfs:label>
+  <rdfs:comment xml:lang="en">Domain model: what the ITS teaches (foods, nutrients, deficiencies, meals).</rdfs:comment>
+</owl:Class>
+
+<owl:Class rdf:about="#LearnerModelConcept">
+  <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+  <rdfs:label xml:lang="en">Learner model concept</rdfs:label>
+  <rdfs:comment xml:lang="en">Learner (student) model: who is learning and how well they are doing.</rdfs:comment>
+</owl:Class>
+
+<owl:Class rdf:about="#TutoringConcept">
+  <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+  <rdfs:label xml:lang="en">Tutoring concept</rdfs:label>
+  <rdfs:comment xml:lang="en">Tutoring (pedagogical) model: objectives, questions, hints and misconceptions.</rdfs:comment>
+</owl:Class>
+
+<owl:Class rdf:about="#Food">
+  <rdfs:subClassOf rdf:resource="#DomainConcept"/>
+  <rdfs:label xml:lang="en">Food</rdfs:label>
+  <rdfs:comment xml:lang="en">A food or drink eaten in Nigeria/West Africa, either a single food or a mixed dish.</rdfs:comment>
+</owl:Class>
+
+<owl:Class rdf:about="#Nutrient">
+  <rdfs:subClassOf rdf:resource="#DomainConcept"/>
+  <rdfs:label xml:lang="en">Nutrient</rdfs:label>
+  <rdfs:comment xml:lang="en">A class of food (food class) as taught in Nigerian schools.</rdfs:comment>
+</owl:Class>
+
+<owl:Class rdf:about="#DeficiencyCondition">
+  <rdfs:subClassOf rdf:resource="#DomainConcept"/>
+  <rdfs:label xml:lang="en">Deficiency condition</rdfs:label>
+  <rdfs:comment xml:lang="en">A health problem caused by not getting enough of a nutrient.</rdfs:comment>
+</owl:Class>
+
+<owl:Class rdf:about="#Meal">
+  <rdfs:subClassOf rdf:resource="#DomainConcept"/>
+  <rdfs:label xml:lang="en">Meal</rdfs:label>
+  <rdfs:comment xml:lang="en">A plate of food a learner builds or eats at one time.</rdfs:comment>
+</owl:Class>
+
+<owl:Class rdf:about="#MealType">
+  <rdfs:subClassOf rdf:resource="#DomainConcept"/>
+  <rdfs:label xml:lang="en">Meal type</rdfs:label>
+  <rdfs:comment xml:lang="en">Breakfast, lunch or dinner.</rdfs:comment>
+</owl:Class>
+
+<owl:Class rdf:about="#Carbohydrate">
+  <rdfs:subClassOf rdf:resource="#Nutrient"/>
+  <rdfs:label xml:lang="en">Carbohydrate</rdfs:label>
+  <rdfs:comment xml:lang="en">Energy-giving food class.</rdfs:comment>
+</owl:Class>
+
+<owl:Class rdf:about="#Protein">
+  <rdfs:subClassOf rdf:resource="#Nutrient"/>
+  <rdfs:label xml:lang="en">Protein</rdfs:label>
+  <rdfs:comment xml:lang="en">Body-building food class: growth and repair of tissues.</rdfs:comment>
+</owl:Class>
+
+<owl:Class rdf:about="#FatAndOil">
+  <rdfs:subClassOf rdf:resource="#Nutrient"/>
+  <rdfs:label xml:lang="en">Fat and oil</rdfs:label>
+  <rdfs:comment xml:lang="en">Energy-giving food class; also helps the body use vitamins A, D, E and K.</rdfs:comment>
+</owl:Class>
+
+<owl:Class rdf:about="#Vitamin">
+  <rdfs:subClassOf rdf:resource="#Nutrient"/>
+  <rdfs:label xml:lang="en">Vitamin</rdfs:label>
+  <rdfs:comment xml:lang="en">Protective food class needed in small amounts.</rdfs:comment>
+</owl:Class>
+
+<owl:Class rdf:about="#Mineral">
+  <rdfs:subClassOf rdf:resource="#Nutrient"/>
+  <rdfs:label xml:lang="en">Mineral</rdfs:label>
+  <rdfs:comment xml:lang="en">Protective food class needed in small amounts.</rdfs:comment>
+</owl:Class>
+
+<owl:Class rdf:about="#Water">
+  <rdfs:subClassOf rdf:resource="#Nutrient"/>
+  <rdfs:label xml:lang="en">Water</rdfs:label>
+  <rdfs:comment xml:lang="en">Needed for all body processes; assumed to be drunk with every meal.</rdfs:comment>
+</owl:Class>
+
+<owl:Class rdf:about="#DietaryFibre">
+  <rdfs:subClassOf rdf:resource="#Nutrient"/>
+  <rdfs:label xml:lang="en">Dietary fibre (roughage)</rdfs:label>
+  <rdfs:comment xml:lang="en">Helps digestion and prevents constipation.</rdfs:comment>
+</owl:Class>
+
+<owl:Class rdf:about="#StarchyStaple">
+  <rdfs:subClassOf rdf:resource="#Food"/>
+  <rdfs:label xml:lang="en">Starchy staple</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="#Cereal">
+  <rdfs:subClassOf rdf:resource="#StarchyStaple"/>
+  <owl:disjointWith rdf:resource="#RootTuberAndPlantain"/>
+  <rdfs:label xml:lang="en">Cereal / grain</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="#RootTuberAndPlantain">
+  <rdfs:subClassOf rdf:resource="#StarchyStaple"/>
+  <rdfs:label xml:lang="en">Root, tuber and plantain</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="#Legume">
+  <rdfs:subClassOf rdf:resource="#Food"/>
+  <rdfs:label xml:lang="en">Legume (beans and peas)</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="#NutAndSeed">
+  <rdfs:subClassOf rdf:resource="#Food"/>
+  <rdfs:label xml:lang="en">Nut and seed</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="#Vegetable">
+  <rdfs:subClassOf rdf:resource="#Food"/>
+  <rdfs:label xml:lang="en">Vegetable</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="#LeafyVegetable">
+  <rdfs:subClassOf rdf:resource="#Vegetable"/>
+  <rdfs:label xml:lang="en">Leafy vegetable</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="#Fruit">
+  <rdfs:subClassOf rdf:resource="#Food"/>
+  <rdfs:label xml:lang="en">Fruit</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="#FishAndSeafood">
+  <rdfs:subClassOf rdf:resource="#Food"/>
+  <rdfs:label xml:lang="en">Fish and seafood</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="#MeatAndPoultry">
+  <rdfs:subClassOf rdf:resource="#Food"/>
+  <rdfs:label xml:lang="en">Meat and poultry</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="#Egg">
+  <rdfs:subClassOf rdf:resource="#Food"/>
+  <rdfs:label xml:lang="en">Egg</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="#MilkAndDairy">
+  <rdfs:subClassOf rdf:resource="#Food"/>
+  <rdfs:label xml:lang="en">Milk and dairy</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="#FatOilFood">
+  <rdfs:subClassOf rdf:resource="#Food"/>
+  <rdfs:label xml:lang="en">Fat or oil food</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="#SaltAndCondiment">
+  <rdfs:subClassOf rdf:resource="#Food"/>
+  <rdfs:label xml:lang="en">Salt and condiment</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="#SugarAndSweet">
+  <rdfs:subClassOf rdf:resource="#Food"/>
+  <rdfs:label xml:lang="en">Sugar and sweet</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="#Drink">
+  <rdfs:subClassOf rdf:resource="#Food"/>
+  <rdfs:label xml:lang="en">Drink</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="#MixedDish">
+  <rdfs:subClassOf rdf:resource="#Food"/>
+  <rdfs:label xml:lang="en">Mixed dish</rdfs:label>
+  <rdfs:comment xml:lang="en">A dish cooked from several ingredients, e.g. jollof rice or egusi soup.</rdfs:comment>
+</owl:Class>
+
+<owl:Class rdf:about="#Learner">
+  <rdfs:subClassOf rdf:resource="#LearnerModelConcept"/>
+  <owl:disjointWith rdf:resource="#Attempt"/>
+  <rdfs:label xml:lang="en">Learner</rdfs:label>
+  <rdfs:comment xml:lang="en">Target learner: junior secondary school student (about 10-15 years) in Nigeria.</rdfs:comment>
+</owl:Class>
+
+<owl:Class rdf:about="#Attempt">
+  <rdfs:subClassOf rdf:resource="#LearnerModelConcept"/>
+  <rdfs:label xml:lang="en">Attempt</rdfs:label>
+  <rdfs:comment xml:lang="en">One answer a learner gave to a question or task.</rdfs:comment>
+</owl:Class>
+
+<owl:Class rdf:about="#LearningObjective">
+  <rdfs:subClassOf rdf:resource="#TutoringConcept"/>
+  <rdfs:label xml:lang="en">Learning objective</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="#Question">
+  <rdfs:subClassOf rdf:resource="#TutoringConcept"/>
+  <rdfs:label xml:lang="en">Question</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="#MultipleChoiceQuestion">
+  <rdfs:subClassOf rdf:resource="#Question"/>
+  <owl:disjointWith rdf:resource="#MealBuildingTask"/>
+  <rdfs:label xml:lang="en">Multiple-choice question</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="#MealBuildingTask">
+  <rdfs:subClassOf rdf:resource="#Question"/>
+  <rdfs:label xml:lang="en">Meal-building task</rdfs:label>
+  <rdfs:comment xml:lang="en">The learner picks foods to build a meal; the ITS checks it against BalancedMeal.</rdfs:comment>
+</owl:Class>
+
+<owl:Class rdf:about="#Hint">
+  <rdfs:subClassOf rdf:resource="#TutoringConcept"/>
+  <rdfs:label xml:lang="en">Hint</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="#Misconception">
+  <rdfs:subClassOf rdf:resource="#TutoringConcept"/>
+  <rdfs:label xml:lang="en">Misconception</rdfs:label>
+  <rdfs:comment xml:lang="en">A common wrong belief about food and nutrition that the ITS watches for.</rdfs:comment>
+</owl:Class>
+
+<owl:Class rdf:about="#EnergyGivingFood">
+  <rdfs:subClassOf rdf:resource="#Food"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Food"/>
+        <owl:Class>
+          <owl:unionOf rdf:parseType="Collection">
+            <owl:Restriction>
+              <owl:onProperty rdf:resource="#providesNutrient"/>
+              <owl:someValuesFrom rdf:resource="#Carbohydrate"/>
+            </owl:Restriction>
+            <owl:Restriction>
+              <owl:onProperty rdf:resource="#providesNutrient"/>
+              <owl:someValuesFrom rdf:resource="#FatAndOil"/>
+            </owl:Restriction>
+          </owl:unionOf>
+        </owl:Class>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:label xml:lang="en">Energy-giving food</rdfs:label>
+  <rdfs:comment xml:lang="en">Defined: a food that provides carbohydrate or fat/oil.</rdfs:comment>
+</owl:Class>
+
+<owl:Class rdf:about="#BodyBuildingFood">
+  <rdfs:subClassOf rdf:resource="#Food"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Food"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="#providesNutrient"/>
+          <owl:someValuesFrom rdf:resource="#Protein"/>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:label xml:lang="en">Body-building food</rdfs:label>
+  <rdfs:comment xml:lang="en">Defined: a food that provides protein.</rdfs:comment>
+</owl:Class>
+
+<owl:Class rdf:about="#ProtectiveFood">
+  <rdfs:subClassOf rdf:resource="#Food"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Food"/>
+        <owl:Class>
+          <owl:unionOf rdf:parseType="Collection">
+            <owl:Restriction>
+              <owl:onProperty rdf:resource="#providesNutrient"/>
+              <owl:someValuesFrom rdf:resource="#Vitamin"/>
+            </owl:Restriction>
+            <owl:Restriction>
+              <owl:onProperty rdf:resource="#providesNutrient"/>
+              <owl:someValuesFrom rdf:resource="#Mineral"/>
+            </owl:Restriction>
+          </owl:unionOf>
+        </owl:Class>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:label xml:lang="en">Protective food</rdfs:label>
+  <rdfs:comment xml:lang="en">Defined: a food that provides vitamins or minerals.</rdfs:comment>
+</owl:Class>
+
+<owl:Class rdf:about="#PlantProteinFood">
+  <rdfs:subClassOf rdf:resource="#Food"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <owl:Class>
+          <owl:unionOf rdf:parseType="Collection">
+            <rdf:Description rdf:about="#Legume"/>
+            <rdf:Description rdf:about="#NutAndSeed"/>
+          </owl:unionOf>
+        </owl:Class>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="#providesNutrient"/>
+          <owl:someValuesFrom rdf:resource="#Protein"/>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:label xml:lang="en">Plant protein food</rdfs:label>
+  <rdfs:comment xml:lang="en">Defined: a legume, nut or seed that provides protein.</rdfs:comment>
+</owl:Class>
+
+<owl:Class rdf:about="#FibreRichFood">
+  <rdfs:subClassOf rdf:resource="#Food"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Food"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="#providesNutrient"/>
+          <owl:someValuesFrom rdf:resource="#DietaryFibre"/>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:label xml:lang="en">Fibre-rich food</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="#MealWithEnergyFood">
+  <rdfs:subClassOf rdf:resource="#Meal"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Meal"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="#providesNutrient"/>
+          <owl:someValuesFrom rdf:resource="#Carbohydrate"/>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:label xml:lang="en">Meal with energy food</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="#MealWithProtein">
+  <rdfs:subClassOf rdf:resource="#Meal"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Meal"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="#providesNutrient"/>
+          <owl:someValuesFrom rdf:resource="#Protein"/>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:label xml:lang="en">Meal with protein</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="#MealWithFatOrOil">
+  <rdfs:subClassOf rdf:resource="#Meal"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Meal"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="#providesNutrient"/>
+          <owl:someValuesFrom rdf:resource="#FatAndOil"/>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:label xml:lang="en">Meal with fat or oil</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="#MealWithFruitOrVegetable">
+  <rdfs:subClassOf rdf:resource="#Meal"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Meal"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="#hasComponent"/>
+          <owl:someValuesFrom>
+            <owl:Class>
+              <owl:unionOf rdf:parseType="Collection">
+                <rdf:Description rdf:about="#Fruit"/>
+                <rdf:Description rdf:about="#Vegetable"/>
+              </owl:unionOf>
+            </owl:Class>
+          </owl:someValuesFrom>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:label xml:lang="en">Meal with fruit or vegetable</rdfs:label>
+  <rdfs:comment xml:lang="en">Defined: the meal (or a dish in it) contains a fruit or vegetable, the main source of protective nutrients.</rdfs:comment>
+</owl:Class>
+
+<owl:Class rdf:about="#BalancedMeal">
+  <rdfs:subClassOf rdf:resource="#Meal"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Meal"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="#providesNutrient"/>
+          <owl:someValuesFrom rdf:resource="#Carbohydrate"/>
+        </owl:Restriction>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="#providesNutrient"/>
+          <owl:someValuesFrom rdf:resource="#Protein"/>
+        </owl:Restriction>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="#providesNutrient"/>
+          <owl:someValuesFrom rdf:resource="#FatAndOil"/>
+        </owl:Restriction>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="#hasComponent"/>
+          <owl:someValuesFrom>
+            <owl:Class>
+              <owl:unionOf rdf:parseType="Collection">
+                <rdf:Description rdf:about="#Fruit"/>
+                <rdf:Description rdf:about="#Vegetable"/>
+              </owl:unionOf>
+            </owl:Class>
+          </owl:someValuesFrom>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:label xml:lang="en">Balanced meal</rdfs:label>
+  <rdfs:comment xml:lang="en">Defined: a meal with an energy food (carbohydrate), a body-building food (protein), fat/oil, and at least one fruit or vegetable for vitamins and minerals. Water is assumed to be drunk with the meal. NOTE: OWL uses the open-world assumption, so the reasoner can say a meal IS balanced but cannot say a meal is NOT balanced (missing facts are unknown, not false). The Python app finds what is missing by querying the meal's inferred nutrients (closed-world check).</rdfs:comment>
+</owl:Class>
+
+<owl:NamedIndividual rdf:about="#carbohydrate">
+  <rdf:type rdf:resource="#Carbohydrate"/>
+  <preventsDeficiency rdf:resource="#marasmus"/>
+  <rdfs:label xml:lang="en">carbohydrate (starch and sugar)</rdfs:label>
+  <functionInBody rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Gives the body energy for work, play and learning.</functionInBody>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#protein">
+  <rdf:type rdf:resource="#Protein"/>
+  <preventsDeficiency rdf:resource="#kwashiorkor"/>
+  <preventsDeficiency rdf:resource="#marasmus"/>
+  <rdfs:label xml:lang="en">protein</rdfs:label>
+  <functionInBody rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Builds and repairs body tissues; needed for growth.</functionInBody>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#fatAndOil">
+  <rdf:type rdf:resource="#FatAndOil"/>
+  <rdfs:label xml:lang="en">fat and oil</rdfs:label>
+  <functionInBody rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Gives concentrated energy and helps the body absorb vitamins A, D, E and K.</functionInBody>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#vitaminA">
+  <rdf:type rdf:resource="#Vitamin"/>
+  <preventsDeficiency rdf:resource="#nightBlindness"/>
+  <rdfs:label xml:lang="en">vitamin A</rdfs:label>
+  <functionInBody rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Keeps eyes healthy (seeing in dim light), supports the immune system and growth.</functionInBody>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#vitaminC">
+  <rdf:type rdf:resource="#Vitamin"/>
+  <preventsDeficiency rdf:resource="#scurvy"/>
+  <rdfs:label xml:lang="en">vitamin C</rdfs:label>
+  <functionInBody rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Keeps gums, skin and blood vessels healthy; helps wounds heal and helps the body absorb iron.</functionInBody>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#vitaminD">
+  <rdf:type rdf:resource="#Vitamin"/>
+  <preventsDeficiency rdf:resource="#rickets"/>
+  <rdfs:label xml:lang="en">vitamin D</rdfs:label>
+  <functionInBody rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Helps the body use calcium to build strong bones and teeth.</functionInBody>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#folate">
+  <rdf:type rdf:resource="#Vitamin"/>
+  <preventsDeficiency rdf:resource="#anaemia"/>
+  <rdfs:label xml:lang="en">folate (vitamin B9)</rdfs:label>
+  <functionInBody rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Helps make DNA and red blood cells.</functionInBody>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#iron">
+  <rdf:type rdf:resource="#Mineral"/>
+  <preventsDeficiency rdf:resource="#anaemia"/>
+  <rdfs:label xml:lang="en">iron</rdfs:label>
+  <functionInBody rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Helps form haemoglobin, which carries oxygen in the blood.</functionInBody>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#iodine">
+  <rdf:type rdf:resource="#Mineral"/>
+  <preventsDeficiency rdf:resource="#goitre"/>
+  <rdfs:label xml:lang="en">iodine</rdfs:label>
+  <functionInBody rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Helps the thyroid gland make hormones for growth and brain development.</functionInBody>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#zinc">
+  <rdf:type rdf:resource="#Mineral"/>
+  <preventsDeficiency rdf:resource="#stuntedGrowth"/>
+  <rdfs:label xml:lang="en">zinc</rdfs:label>
+  <functionInBody rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Supports growth, the immune system and wound healing.</functionInBody>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#calcium">
+  <rdf:type rdf:resource="#Mineral"/>
+  <preventsDeficiency rdf:resource="#rickets"/>
+  <rdfs:label xml:lang="en">calcium</rdfs:label>
+  <functionInBody rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Builds strong bones and teeth.</functionInBody>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#water">
+  <rdf:type rdf:resource="#Water"/>
+  <preventsDeficiency rdf:resource="#dehydration"/>
+  <rdfs:label xml:lang="en">water</rdfs:label>
+  <functionInBody rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Carries nutrients, controls body temperature and removes waste.</functionInBody>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#dietaryFibre">
+  <rdf:type rdf:resource="#DietaryFibre"/>
+  <preventsDeficiency rdf:resource="#constipation"/>
+  <rdfs:label xml:lang="en">dietary fibre (roughage)</rdfs:label>
+  <functionInBody rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Helps food move through the gut and prevents constipation.</functionInBody>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#kwashiorkor">
+  <rdf:type rdf:resource="#DeficiencyCondition"/>
+  <rdfs:label xml:lang="en">kwashiorkor</rdfs:label>
+  <signsAndSymptoms rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Swollen feet and belly, thin hair that changes colour, poor growth; caused mainly by too little protein.</signsAndSymptoms>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#marasmus">
+  <rdf:type rdf:resource="#DeficiencyCondition"/>
+  <rdfs:label xml:lang="en">marasmus</rdfs:label>
+  <signsAndSymptoms rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Severe wasting and very low weight; caused by too little energy and protein.</signsAndSymptoms>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#nightBlindness">
+  <rdf:type rdf:resource="#DeficiencyCondition"/>
+  <rdfs:label xml:lang="en">night blindness (vitamin A deficiency)</rdfs:label>
+  <signsAndSymptoms rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Difficulty seeing in dim light; can progress to permanent blindness.</signsAndSymptoms>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#scurvy">
+  <rdf:type rdf:resource="#DeficiencyCondition"/>
+  <rdfs:label xml:lang="en">scurvy</rdfs:label>
+  <signsAndSymptoms rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Bleeding gums, slow wound healing, tiredness.</signsAndSymptoms>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#rickets">
+  <rdf:type rdf:resource="#DeficiencyCondition"/>
+  <rdfs:label xml:lang="en">rickets</rdfs:label>
+  <signsAndSymptoms rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Soft, weak bones and bowed legs in children.</signsAndSymptoms>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#anaemia">
+  <rdf:type rdf:resource="#DeficiencyCondition"/>
+  <rdfs:label xml:lang="en">anaemia (iron or folate deficiency)</rdfs:label>
+  <signsAndSymptoms rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Tiredness, pale skin, weakness, poor concentration.</signsAndSymptoms>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#goitre">
+  <rdf:type rdf:resource="#DeficiencyCondition"/>
+  <rdfs:label xml:lang="en">goitre (iodine deficiency)</rdfs:label>
+  <signsAndSymptoms rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Swelling of the thyroid gland in the neck.</signsAndSymptoms>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#stuntedGrowth">
+  <rdf:type rdf:resource="#DeficiencyCondition"/>
+  <rdfs:label xml:lang="en">stunted growth (zinc deficiency)</rdfs:label>
+  <signsAndSymptoms rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Poor growth, weak immunity, slow wound healing.</signsAndSymptoms>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#constipation">
+  <rdf:type rdf:resource="#DeficiencyCondition"/>
+  <rdfs:label xml:lang="en">constipation</rdfs:label>
+  <signsAndSymptoms rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Hard, infrequent stools.</signsAndSymptoms>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#dehydration">
+  <rdf:type rdf:resource="#DeficiencyCondition"/>
+  <rdfs:label xml:lang="en">dehydration</rdfs:label>
+  <signsAndSymptoms rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Thirst, headache, dark urine, tiredness.</signsAndSymptoms>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#whiteRice">
+  <rdf:type rdf:resource="#Cereal"/>
+  <providesNutrient rdf:resource="#carbohydrate"/>
+  <rdfs:label xml:lang="en">white rice</rdfs:label>
+  <localName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">iresi</localName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#maize">
+  <rdf:type rdf:resource="#Cereal"/>
+  <providesNutrient rdf:resource="#dietaryFibre"/>
+  <providesNutrient rdf:resource="#carbohydrate"/>
+  <rdfs:label xml:lang="en">maize (corn)</rdfs:label>
+  <localName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">agbado</localName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#ogi">
+  <rdf:type rdf:resource="#Cereal"/>
+  <providesNutrient rdf:resource="#carbohydrate"/>
+  <providesNutrient rdf:resource="#water"/>
+  <rdfs:label xml:lang="en">ogi / pap (fermented maize porridge)</rdfs:label>
+  <localName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">ogi / akamu</localName>
+  <description rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Popular breakfast porridge.</description>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#bread">
+  <rdf:type rdf:resource="#Cereal"/>
+  <providesNutrient rdf:resource="#carbohydrate"/>
+  <rdfs:label xml:lang="en">bread</rdfs:label>
+  <localName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">buredi</localName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#garri">
+  <rdf:type rdf:resource="#RootTuberAndPlantain"/>
+  <providesNutrient rdf:resource="#dietaryFibre"/>
+  <providesNutrient rdf:resource="#carbohydrate"/>
+  <rdfs:label xml:lang="en">garri (cassava granules)</rdfs:label>
+  <localName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">gari</localName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#eba">
+  <rdf:type rdf:resource="#RootTuberAndPlantain"/>
+  <providesNutrient rdf:resource="#carbohydrate"/>
+  <rdfs:label xml:lang="en">eba (garri swallow)</rdfs:label>
+  <localName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">eba</localName>
+  <description rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Garri stirred in hot water; eaten with soup.</description>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#yam">
+  <rdf:type rdf:resource="#RootTuberAndPlantain"/>
+  <providesNutrient rdf:resource="#dietaryFibre"/>
+  <providesNutrient rdf:resource="#carbohydrate"/>
+  <rdfs:label xml:lang="en">yam (boiled)</rdfs:label>
+  <localName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">isu</localName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#poundedYam">
+  <rdf:type rdf:resource="#RootTuberAndPlantain"/>
+  <providesNutrient rdf:resource="#carbohydrate"/>
+  <rdfs:label xml:lang="en">pounded yam</rdfs:label>
+  <localName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">iyan</localName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#amala">
+  <rdf:type rdf:resource="#RootTuberAndPlantain"/>
+  <providesNutrient rdf:resource="#dietaryFibre"/>
+  <providesNutrient rdf:resource="#carbohydrate"/>
+  <rdfs:label xml:lang="en">amala (yam flour swallow)</rdfs:label>
+  <localName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">amala</localName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#fufu">
+  <rdf:type rdf:resource="#RootTuberAndPlantain"/>
+  <providesNutrient rdf:resource="#carbohydrate"/>
+  <rdfs:label xml:lang="en">fufu (cassava swallow)</rdfs:label>
+  <localName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">akpu / fufu</localName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#plantain">
+  <rdf:type rdf:resource="#RootTuberAndPlantain"/>
+  <providesNutrient rdf:resource="#dietaryFibre"/>
+  <providesNutrient rdf:resource="#vitaminA"/>
+  <providesNutrient rdf:resource="#carbohydrate"/>
+  <rdfs:label xml:lang="en">ripe plantain</rdfs:label>
+  <localName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">ogede</localName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#beans">
+  <rdf:type rdf:resource="#Legume"/>
+  <providesNutrient rdf:resource="#dietaryFibre"/>
+  <providesNutrient rdf:resource="#carbohydrate"/>
+  <providesNutrient rdf:resource="#zinc"/>
+  <providesNutrient rdf:resource="#iron"/>
+  <providesNutrient rdf:resource="#protein"/>
+  <providesNutrient rdf:resource="#folate"/>
+  <rdfs:label xml:lang="en">beans (cowpea)</rdfs:label>
+  <localName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">ewa</localName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#soyabean">
+  <rdf:type rdf:resource="#Legume"/>
+  <providesNutrient rdf:resource="#protein"/>
+  <providesNutrient rdf:resource="#calcium"/>
+  <providesNutrient rdf:resource="#fatAndOil"/>
+  <providesNutrient rdf:resource="#iron"/>
+  <rdfs:label xml:lang="en">soya beans</rdfs:label>
+  <localName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">soya</localName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#egusi">
+  <rdf:type rdf:resource="#NutAndSeed"/>
+  <providesNutrient rdf:resource="#protein"/>
+  <providesNutrient rdf:resource="#fatAndOil"/>
+  <rdfs:label xml:lang="en">egusi (melon seed)</rdfs:label>
+  <localName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">egusi</localName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#groundnut">
+  <rdf:type rdf:resource="#NutAndSeed"/>
+  <providesNutrient rdf:resource="#protein"/>
+  <providesNutrient rdf:resource="#fatAndOil"/>
+  <rdfs:label xml:lang="en">groundnut (peanut)</rdfs:label>
+  <localName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">epa</localName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#ugu">
+  <rdf:type rdf:resource="#LeafyVegetable"/>
+  <providesNutrient rdf:resource="#dietaryFibre"/>
+  <providesNutrient rdf:resource="#vitaminA"/>
+  <providesNutrient rdf:resource="#iron"/>
+  <providesNutrient rdf:resource="#vitaminC"/>
+  <providesNutrient rdf:resource="#folate"/>
+  <rdfs:label xml:lang="en">ugu (fluted pumpkin leaves)</rdfs:label>
+  <localName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">ugu</localName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#efo">
+  <rdf:type rdf:resource="#LeafyVegetable"/>
+  <providesNutrient rdf:resource="#calcium"/>
+  <providesNutrient rdf:resource="#vitaminA"/>
+  <providesNutrient rdf:resource="#dietaryFibre"/>
+  <providesNutrient rdf:resource="#iron"/>
+  <providesNutrient rdf:resource="#vitaminC"/>
+  <providesNutrient rdf:resource="#folate"/>
+  <rdfs:label xml:lang="en">efo / green amaranth (African spinach)</rdfs:label>
+  <localName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">efo tete</localName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#bitterleaf">
+  <rdf:type rdf:resource="#LeafyVegetable"/>
+  <providesNutrient rdf:resource="#vitaminC"/>
+  <providesNutrient rdf:resource="#dietaryFibre"/>
+  <rdfs:label xml:lang="en">bitter leaf</rdfs:label>
+  <localName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">ewuro / onugbu</localName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#okra">
+  <rdf:type rdf:resource="#Vegetable"/>
+  <providesNutrient rdf:resource="#vitaminC"/>
+  <providesNutrient rdf:resource="#dietaryFibre"/>
+  <providesNutrient rdf:resource="#folate"/>
+  <rdfs:label xml:lang="en">okra</rdfs:label>
+  <localName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">ila / okwuru</localName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#tomato">
+  <rdf:type rdf:resource="#Vegetable"/>
+  <providesNutrient rdf:resource="#vitaminC"/>
+  <providesNutrient rdf:resource="#vitaminA"/>
+  <rdfs:label xml:lang="en">tomato</rdfs:label>
+  <localName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">tomato</localName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#carrot">
+  <rdf:type rdf:resource="#Vegetable"/>
+  <providesNutrient rdf:resource="#dietaryFibre"/>
+  <providesNutrient rdf:resource="#vitaminA"/>
+  <rdfs:label xml:lang="en">carrot</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#cabbage">
+  <rdf:type rdf:resource="#Vegetable"/>
+  <providesNutrient rdf:resource="#vitaminC"/>
+  <providesNutrient rdf:resource="#dietaryFibre"/>
+  <rdfs:label xml:lang="en">cabbage</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#orange">
+  <rdf:type rdf:resource="#Fruit"/>
+  <providesNutrient rdf:resource="#vitaminC"/>
+  <providesNutrient rdf:resource="#dietaryFibre"/>
+  <providesNutrient rdf:resource="#water"/>
+  <rdfs:label xml:lang="en">orange</rdfs:label>
+  <localName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">osan</localName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#pawpaw">
+  <rdf:type rdf:resource="#Fruit"/>
+  <providesNutrient rdf:resource="#vitaminC"/>
+  <providesNutrient rdf:resource="#vitaminA"/>
+  <providesNutrient rdf:resource="#dietaryFibre"/>
+  <rdfs:label xml:lang="en">pawpaw (papaya)</rdfs:label>
+  <localName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">ibepe</localName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#mango">
+  <rdf:type rdf:resource="#Fruit"/>
+  <providesNutrient rdf:resource="#vitaminC"/>
+  <providesNutrient rdf:resource="#vitaminA"/>
+  <rdfs:label xml:lang="en">mango</rdfs:label>
+  <localName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">mangoro</localName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#banana">
+  <rdf:type rdf:resource="#Fruit"/>
+  <providesNutrient rdf:resource="#dietaryFibre"/>
+  <providesNutrient rdf:resource="#carbohydrate"/>
+  <rdfs:label xml:lang="en">banana</rdfs:label>
+  <localName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">ogede wewe</localName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#watermelon">
+  <rdf:type rdf:resource="#Fruit"/>
+  <providesNutrient rdf:resource="#vitaminC"/>
+  <providesNutrient rdf:resource="#water"/>
+  <rdfs:label xml:lang="en">watermelon</rdfs:label>
+  <localName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">bara</localName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#fish">
+  <rdf:type rdf:resource="#FishAndSeafood"/>
+  <providesNutrient rdf:resource="#protein"/>
+  <providesNutrient rdf:resource="#iodine"/>
+  <providesNutrient rdf:resource="#fatAndOil"/>
+  <providesNutrient rdf:resource="#vitaminD"/>
+  <rdfs:label xml:lang="en">fish (e.g. mackerel / titus)</rdfs:label>
+  <localName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">eja</localName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#crayfish">
+  <rdf:type rdf:resource="#FishAndSeafood"/>
+  <providesNutrient rdf:resource="#protein"/>
+  <providesNutrient rdf:resource="#calcium"/>
+  <providesNutrient rdf:resource="#iodine"/>
+  <rdfs:label xml:lang="en">crayfish (dried)</rdfs:label>
+  <localName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">ede</localName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#beef">
+  <rdf:type rdf:resource="#MeatAndPoultry"/>
+  <providesNutrient rdf:resource="#protein"/>
+  <providesNutrient rdf:resource="#zinc"/>
+  <providesNutrient rdf:resource="#iron"/>
+  <rdfs:label xml:lang="en">beef</rdfs:label>
+  <localName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">eran malu</localName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#chicken">
+  <rdf:type rdf:resource="#MeatAndPoultry"/>
+  <providesNutrient rdf:resource="#protein"/>
+  <rdfs:label xml:lang="en">chicken</rdfs:label>
+  <localName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">eran adiye</localName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#egg">
+  <rdf:type rdf:resource="#Egg"/>
+  <providesNutrient rdf:resource="#protein"/>
+  <providesNutrient rdf:resource="#vitaminA"/>
+  <providesNutrient rdf:resource="#fatAndOil"/>
+  <providesNutrient rdf:resource="#vitaminD"/>
+  <rdfs:label xml:lang="en">egg</rdfs:label>
+  <localName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">eyin</localName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#milk">
+  <rdf:type rdf:resource="#MilkAndDairy"/>
+  <providesNutrient rdf:resource="#protein"/>
+  <providesNutrient rdf:resource="#calcium"/>
+  <providesNutrient rdf:resource="#fatAndOil"/>
+  <rdfs:label xml:lang="en">milk</rdfs:label>
+  <localName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">wara / mmiri ara ehi</localName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#palmOil">
+  <rdf:type rdf:resource="#FatOilFood"/>
+  <providesNutrient rdf:resource="#vitaminA"/>
+  <providesNutrient rdf:resource="#fatAndOil"/>
+  <rdfs:label xml:lang="en">red palm oil</rdfs:label>
+  <localName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">epo pupa</localName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#vegetableOil">
+  <rdf:type rdf:resource="#FatOilFood"/>
+  <providesNutrient rdf:resource="#fatAndOil"/>
+  <rdfs:label xml:lang="en">vegetable oil</rdfs:label>
+  <localName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">ororo</localName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#iodisedSalt">
+  <rdf:type rdf:resource="#SaltAndCondiment"/>
+  <providesNutrient rdf:resource="#iodine"/>
+  <rdfs:label xml:lang="en">iodised salt</rdfs:label>
+  <localName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">iyo</localName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#sugar">
+  <rdf:type rdf:resource="#SugarAndSweet"/>
+  <providesNutrient rdf:resource="#carbohydrate"/>
+  <rdfs:label xml:lang="en">sugar</rdfs:label>
+  <localName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">suga</localName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#drinkingWater">
+  <rdf:type rdf:resource="#Drink"/>
+  <providesNutrient rdf:resource="#water"/>
+  <rdfs:label xml:lang="en">drinking water</rdfs:label>
+  <localName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">omi</localName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#jollofRice">
+  <rdf:type rdf:resource="#MixedDish"/>
+  <hasIngredient rdf:resource="#vegetableOil"/>
+  <hasIngredient rdf:resource="#whiteRice"/>
+  <hasIngredient rdf:resource="#tomato"/>
+  <rdfs:label xml:lang="en">jollof rice</rdfs:label>
+  <localName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">iresi jollof</localName>
+  <description rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Rice cooked in tomato and pepper sauce.</description>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#egusiSoup">
+  <rdf:type rdf:resource="#MixedDish"/>
+  <hasIngredient rdf:resource="#iodisedSalt"/>
+  <hasIngredient rdf:resource="#crayfish"/>
+  <hasIngredient rdf:resource="#egusi"/>
+  <hasIngredient rdf:resource="#palmOil"/>
+  <hasIngredient rdf:resource="#ugu"/>
+  <rdfs:label xml:lang="en">egusi soup</rdfs:label>
+  <localName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">obe egusi</localName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#okraSoup">
+  <rdf:type rdf:resource="#MixedDish"/>
+  <hasIngredient rdf:resource="#iodisedSalt"/>
+  <hasIngredient rdf:resource="#okra"/>
+  <hasIngredient rdf:resource="#crayfish"/>
+  <hasIngredient rdf:resource="#palmOil"/>
+  <hasIngredient rdf:resource="#fish"/>
+  <rdfs:label xml:lang="en">okra soup</rdfs:label>
+  <localName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">obe ila</localName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#efoRiro">
+  <rdf:type rdf:resource="#MixedDish"/>
+  <hasIngredient rdf:resource="#iodisedSalt"/>
+  <hasIngredient rdf:resource="#beef"/>
+  <hasIngredient rdf:resource="#crayfish"/>
+  <hasIngredient rdf:resource="#efo"/>
+  <hasIngredient rdf:resource="#palmOil"/>
+  <rdfs:label xml:lang="en">efo riro (vegetable stew)</rdfs:label>
+  <localName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">efo riro</localName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#beansPorridge">
+  <rdf:type rdf:resource="#MixedDish"/>
+  <hasIngredient rdf:resource="#beans"/>
+  <hasIngredient rdf:resource="#palmOil"/>
+  <rdfs:label xml:lang="en">beans porridge</rdfs:label>
+  <localName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">ewa riro</localName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#moiMoi">
+  <rdf:type rdf:resource="#MixedDish"/>
+  <hasIngredient rdf:resource="#egg"/>
+  <hasIngredient rdf:resource="#vegetableOil"/>
+  <hasIngredient rdf:resource="#beans"/>
+  <rdfs:label xml:lang="en">moi moi (steamed bean pudding)</rdfs:label>
+  <localName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">moin moin</localName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#akara">
+  <rdf:type rdf:resource="#MixedDish"/>
+  <hasIngredient rdf:resource="#vegetableOil"/>
+  <hasIngredient rdf:resource="#beans"/>
+  <rdfs:label xml:lang="en">akara (bean cake)</rdfs:label>
+  <localName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">akara</localName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#yamPorridge">
+  <rdf:type rdf:resource="#MixedDish"/>
+  <hasIngredient rdf:resource="#yam"/>
+  <hasIngredient rdf:resource="#palmOil"/>
+  <rdfs:label xml:lang="en">yam porridge</rdfs:label>
+  <localName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">asaro</localName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#suya">
+  <rdf:type rdf:resource="#MixedDish"/>
+  <hasIngredient rdf:resource="#groundnut"/>
+  <hasIngredient rdf:resource="#beef"/>
+  <rdfs:label xml:lang="en">suya (spiced grilled beef)</rdfs:label>
+  <localName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">suya</localName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#friedPlantain">
+  <rdf:type rdf:resource="#MixedDish"/>
+  <hasIngredient rdf:resource="#plantain"/>
+  <hasIngredient rdf:resource="#vegetableOil"/>
+  <rdfs:label xml:lang="en">fried plantain</rdfs:label>
+  <localName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">dodo</localName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#friedChicken">
+  <rdf:type rdf:resource="#MixedDish"/>
+  <hasIngredient rdf:resource="#chicken"/>
+  <hasIngredient rdf:resource="#vegetableOil"/>
+  <rdfs:label xml:lang="en">fried chicken</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#boiledYamWithPalmOil">
+  <rdf:type rdf:resource="#MixedDish"/>
+  <hasIngredient rdf:resource="#yam"/>
+  <hasIngredient rdf:resource="#palmOil"/>
+  <rdfs:label xml:lang="en">boiled yam with palm oil</rdfs:label>
+  <localName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">isu ati epo</localName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#breakfast">
+  <rdf:type rdf:resource="#MealType"/>
+  <rdfs:label xml:lang="en">breakfast</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#lunch">
+  <rdf:type rdf:resource="#MealType"/>
+  <rdfs:label xml:lang="en">lunch</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#dinner">
+  <rdf:type rdf:resource="#MealType"/>
+  <rdfs:label xml:lang="en">dinner</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#meal_EbaEgusiSoup">
+  <rdf:type rdf:resource="#Meal"/>
+  <containsFood rdf:resource="#eba"/>
+  <containsFood rdf:resource="#drinkingWater"/>
+  <containsFood rdf:resource="#egusiSoup"/>
+  <hasMealType rdf:resource="#lunch"/>
+  <rdfs:label xml:lang="en">Eba with egusi soup</rdfs:label>
+  <rdfs:comment xml:lang="en">Expected: BalancedMeal.</rdfs:comment>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#meal_JollofRiceChicken">
+  <rdf:type rdf:resource="#Meal"/>
+  <containsFood rdf:resource="#jollofRice"/>
+  <containsFood rdf:resource="#friedChicken"/>
+  <containsFood rdf:resource="#drinkingWater"/>
+  <hasMealType rdf:resource="#lunch"/>
+  <rdfs:label xml:lang="en">Jollof rice with fried chicken</rdfs:label>
+  <rdfs:comment xml:lang="en">Expected: BalancedMeal (tomato in the jollof counts as a vegetable).</rdfs:comment>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#meal_AmalaEfoRiro">
+  <rdf:type rdf:resource="#Meal"/>
+  <containsFood rdf:resource="#amala"/>
+  <containsFood rdf:resource="#efoRiro"/>
+  <containsFood rdf:resource="#drinkingWater"/>
+  <hasMealType rdf:resource="#dinner"/>
+  <rdfs:label xml:lang="en">Amala with efo riro</rdfs:label>
+  <rdfs:comment xml:lang="en">Expected: BalancedMeal.</rdfs:comment>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#meal_PapAkara">
+  <rdf:type rdf:resource="#Meal"/>
+  <containsFood rdf:resource="#ogi"/>
+  <containsFood rdf:resource="#akara"/>
+  <hasMealType rdf:resource="#breakfast"/>
+  <rdfs:label xml:lang="en">Pap (ogi) with akara</rdfs:label>
+  <rdfs:comment xml:lang="en">Expected: NOT balanced - no fruit or vegetable. Suggest adding orange or pawpaw.</rdfs:comment>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#meal_GarriSoakings">
+  <rdf:type rdf:resource="#Meal"/>
+  <containsFood rdf:resource="#garri"/>
+  <containsFood rdf:resource="#groundnut"/>
+  <containsFood rdf:resource="#drinkingWater"/>
+  <containsFood rdf:resource="#sugar"/>
+  <hasMealType rdf:resource="#breakfast"/>
+  <rdfs:label xml:lang="en">Soaked garri with sugar and groundnut</rdfs:label>
+  <rdfs:comment xml:lang="en">Expected: NOT balanced - no fruit or vegetable.</rdfs:comment>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#meal_YamPalmOil">
+  <rdf:type rdf:resource="#Meal"/>
+  <containsFood rdf:resource="#boiledYamWithPalmOil"/>
+  <hasMealType rdf:resource="#dinner"/>
+  <rdfs:label xml:lang="en">Boiled yam with palm oil</rdfs:label>
+  <rdfs:comment xml:lang="en">Expected: NOT balanced - no protein and no fruit or vegetable. Suggest egg, fish or beans plus a vegetable.</rdfs:comment>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#meal_BeansDodo">
+  <rdf:type rdf:resource="#Meal"/>
+  <containsFood rdf:resource="#friedPlantain"/>
+  <containsFood rdf:resource="#beansPorridge"/>
+  <hasMealType rdf:resource="#lunch"/>
+  <rdfs:label xml:lang="en">Beans porridge with fried plantain</rdfs:label>
+  <rdfs:comment xml:lang="en">Expected: NOT balanced - no fruit or vegetable. Suggest adding ugu/efo or a fruit.</rdfs:comment>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#LO1_IdentifyFoodClasses">
+  <rdf:type rdf:resource="#LearningObjective"/>
+  <rdfs:label xml:lang="en">Identify the food classes in common Nigerian foods</rdfs:label>
+  <objectiveOrder rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</objectiveOrder>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#LO2_NutrientFunctions">
+  <rdf:type rdf:resource="#LearningObjective"/>
+  <hasPrerequisite rdf:resource="#LO1_IdentifyFoodClasses"/>
+  <rdfs:label xml:lang="en">Explain the job of each food class in the body</rdfs:label>
+  <objectiveOrder rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</objectiveOrder>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#LO3_DeficiencyDiseases">
+  <rdf:type rdf:resource="#LearningObjective"/>
+  <hasPrerequisite rdf:resource="#LO2_NutrientFunctions"/>
+  <rdfs:label xml:lang="en">Link deficiency diseases to the missing nutrient</rdfs:label>
+  <objectiveOrder rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</objectiveOrder>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#LO4_BuildBalancedMeal">
+  <rdf:type rdf:resource="#LearningObjective"/>
+  <hasPrerequisite rdf:resource="#LO2_NutrientFunctions"/>
+  <rdfs:label xml:lang="en">Build a balanced meal from local foods</rdfs:label>
+  <objectiveOrder rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">4</objectiveOrder>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#MC_StapleIsBodyBuilding">
+  <rdf:type rdf:resource="#Misconception"/>
+  <aboutNutrient rdf:resource="#protein"/>
+  <aboutNutrient rdf:resource="#carbohydrate"/>
+  <rdfs:label xml:lang="en">Thinks starchy staples (garri, rice, yam) are body-building foods</rdfs:label>
+  <feedbackText rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Garri, rice and yam mainly give energy (carbohydrate). Body-building foods give protein, e.g. beans, fish, egg, egusi.</feedbackText>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#MC_OnlyMeatIsProtein">
+  <rdf:type rdf:resource="#Misconception"/>
+  <aboutNutrient rdf:resource="#protein"/>
+  <rdfs:label xml:lang="en">Thinks only meat and fish give protein</rdfs:label>
+  <feedbackText rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Plants give protein too. Beans, soya beans, egusi and groundnut are cheap plant proteins.</feedbackText>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#MC_BigPlateIsBalanced">
+  <rdf:type rdf:resource="#Misconception"/>
+  <rdfs:label xml:lang="en">Thinks a big plate of one food is a balanced meal</rdfs:label>
+  <feedbackText rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Balance is about variety, not size. A balanced meal has energy food, protein, fat/oil and a fruit or vegetable.</feedbackText>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#MC_PalmOilOnlyFat">
+  <rdf:type rdf:resource="#Misconception"/>
+  <aboutNutrient rdf:resource="#vitaminA"/>
+  <aboutNutrient rdf:resource="#fatAndOil"/>
+  <rdfs:label xml:lang="en">Thinks red palm oil has no vitamins</rdfs:label>
+  <feedbackText rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Red palm oil is a fat, but it is also a rich source of vitamin A.</feedbackText>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#MC_VegetablesOptional">
+  <rdf:type rdf:resource="#Misconception"/>
+  <aboutNutrient rdf:resource="#vitaminC"/>
+  <aboutNutrient rdf:resource="#vitaminA"/>
+  <rdfs:label xml:lang="en">Thinks fruit and vegetables are optional extras</rdfs:label>
+  <feedbackText rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Fruit and vegetables give vitamins and minerals that protect the body from diseases like night blindness and scurvy.</feedbackText>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Q1_GarriFoodClass">
+  <rdf:type rdf:resource="#MultipleChoiceQuestion"/>
+  <assessesObjective rdf:resource="#LO1_IdentifyFoodClasses"/>
+  <hasHint rdf:resource="#hint_Q1_GarriFoodClass"/>
+  <targetsMisconception rdf:resource="#MC_StapleIsBodyBuilding"/>
+  <aboutFood rdf:resource="#garri"/>
+  <rdfs:label xml:lang="en">Q1_GarriFoodClass</rdfs:label>
+  <questionText rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Which food class does garri mainly belong to?</questionText>
+  <correctAnswer rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Carbohydrate</correctAnswer>
+  <difficultyLevel rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</difficultyLevel>
+  <answerOptions rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Vitamin</answerOptions>
+  <answerOptions rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Mineral</answerOptions>
+  <answerOptions rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Carbohydrate</answerOptions>
+  <answerOptions rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Protein</answerOptions>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#hint_Q1_GarriFoodClass">
+  <rdf:type rdf:resource="#Hint"/>
+  <rdfs:label xml:lang="en">hint for Q1_GarriFoodClass</rdfs:label>
+  <hintText rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Think about what garri gives you when you have to walk a long way to school.</hintText>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Q2_PlantProtein">
+  <rdf:type rdf:resource="#MultipleChoiceQuestion"/>
+  <assessesObjective rdf:resource="#LO1_IdentifyFoodClasses"/>
+  <hasHint rdf:resource="#hint_Q2_PlantProtein"/>
+  <targetsMisconception rdf:resource="#MC_OnlyMeatIsProtein"/>
+  <aboutFood rdf:resource="#beans"/>
+  <rdfs:label xml:lang="en">Q2_PlantProtein</rdfs:label>
+  <questionText rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Which of these is a plant source of protein?</questionText>
+  <correctAnswer rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Beans</correctAnswer>
+  <difficultyLevel rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</difficultyLevel>
+  <answerOptions rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Yam</answerOptions>
+  <answerOptions rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Garri</answerOptions>
+  <answerOptions rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Beans</answerOptions>
+  <answerOptions rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Palm oil</answerOptions>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#hint_Q2_PlantProtein">
+  <rdf:type rdf:resource="#Hint"/>
+  <rdfs:label xml:lang="en">hint for Q2_PlantProtein</rdfs:label>
+  <hintText rdf:datatype="http://www.w3.org/2001/XMLSchema#string">It is the main ingredient of moi moi and akara.</hintText>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Q3_ProteinJob">
+  <rdf:type rdf:resource="#MultipleChoiceQuestion"/>
+  <assessesObjective rdf:resource="#LO2_NutrientFunctions"/>
+  <hasHint rdf:resource="#hint_Q3_ProteinJob"/>
+  <rdfs:label xml:lang="en">Q3_ProteinJob</rdfs:label>
+  <questionText rdf:datatype="http://www.w3.org/2001/XMLSchema#string">What is the main job of protein in the body?</questionText>
+  <correctAnswer rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Building and repairing body tissues</correctAnswer>
+  <difficultyLevel rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</difficultyLevel>
+  <answerOptions rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Giving energy</answerOptions>
+  <answerOptions rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Keeping the body cool</answerOptions>
+  <answerOptions rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Preventing constipation</answerOptions>
+  <answerOptions rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Building and repairing body tissues</answerOptions>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#hint_Q3_ProteinJob">
+  <rdf:type rdf:resource="#Hint"/>
+  <rdfs:label xml:lang="en">hint for Q3_ProteinJob</rdfs:label>
+  <hintText rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Protein foods are called body-building foods.</hintText>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Q4_PalmOilVitamin">
+  <rdf:type rdf:resource="#MultipleChoiceQuestion"/>
+  <assessesObjective rdf:resource="#LO2_NutrientFunctions"/>
+  <hasHint rdf:resource="#hint_Q4_PalmOilVitamin"/>
+  <targetsMisconception rdf:resource="#MC_PalmOilOnlyFat"/>
+  <aboutFood rdf:resource="#palmOil"/>
+  <rdfs:label xml:lang="en">Q4_PalmOilVitamin</rdfs:label>
+  <questionText rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Red palm oil gives fat and which vitamin?</questionText>
+  <correctAnswer rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Vitamin A</correctAnswer>
+  <difficultyLevel rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</difficultyLevel>
+  <answerOptions rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Vitamin A</answerOptions>
+  <answerOptions rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Vitamin C</answerOptions>
+  <answerOptions rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Folate</answerOptions>
+  <answerOptions rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Vitamin D</answerOptions>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#hint_Q4_PalmOilVitamin">
+  <rdf:type rdf:resource="#Hint"/>
+  <rdfs:label xml:lang="en">hint for Q4_PalmOilVitamin</rdfs:label>
+  <hintText rdf:datatype="http://www.w3.org/2001/XMLSchema#string">This vitamin helps you see in dim light.</hintText>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Q5_Kwashiorkor">
+  <rdf:type rdf:resource="#MultipleChoiceQuestion"/>
+  <assessesObjective rdf:resource="#LO3_DeficiencyDiseases"/>
+  <hasHint rdf:resource="#hint_Q5_Kwashiorkor"/>
+  <targetsMisconception rdf:resource="#MC_StapleIsBodyBuilding"/>
+  <rdfs:label xml:lang="en">Q5_Kwashiorkor</rdfs:label>
+  <questionText rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Lack of which nutrient mainly causes kwashiorkor?</questionText>
+  <correctAnswer rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Protein</correctAnswer>
+  <difficultyLevel rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</difficultyLevel>
+  <answerOptions rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Vitamin C</answerOptions>
+  <answerOptions rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Iodine</answerOptions>
+  <answerOptions rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Water</answerOptions>
+  <answerOptions rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Protein</answerOptions>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#hint_Q5_Kwashiorkor">
+  <rdf:type rdf:resource="#Hint"/>
+  <rdfs:label xml:lang="en">hint for Q5_Kwashiorkor</rdfs:label>
+  <hintText rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Children with kwashiorkor often eat mostly starchy food like cassava.</hintText>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Q6_Scurvy">
+  <rdf:type rdf:resource="#MultipleChoiceQuestion"/>
+  <assessesObjective rdf:resource="#LO3_DeficiencyDiseases"/>
+  <hasHint rdf:resource="#hint_Q6_Scurvy"/>
+  <targetsMisconception rdf:resource="#MC_VegetablesOptional"/>
+  <rdfs:label xml:lang="en">Q6_Scurvy</rdfs:label>
+  <questionText rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Which disease is caused by too little vitamin C?</questionText>
+  <correctAnswer rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Scurvy</correctAnswer>
+  <difficultyLevel rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</difficultyLevel>
+  <answerOptions rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Goitre</answerOptions>
+  <answerOptions rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Anaemia</answerOptions>
+  <answerOptions rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Scurvy</answerOptions>
+  <answerOptions rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Rickets</answerOptions>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#hint_Q6_Scurvy">
+  <rdf:type rdf:resource="#Hint"/>
+  <rdfs:label xml:lang="en">hint for Q6_Scurvy</rdfs:label>
+  <hintText rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Oranges and fresh vegetables prevent it.</hintText>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Q7_IodisedSalt">
+  <rdf:type rdf:resource="#MultipleChoiceQuestion"/>
+  <assessesObjective rdf:resource="#LO3_DeficiencyDiseases"/>
+  <hasHint rdf:resource="#hint_Q7_IodisedSalt"/>
+  <aboutFood rdf:resource="#iodisedSalt"/>
+  <rdfs:label xml:lang="en">Q7_IodisedSalt</rdfs:label>
+  <questionText rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Iodised salt helps to prevent which condition?</questionText>
+  <correctAnswer rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Goitre</correctAnswer>
+  <difficultyLevel rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</difficultyLevel>
+  <answerOptions rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Goitre</answerOptions>
+  <answerOptions rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Constipation</answerOptions>
+  <answerOptions rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Scurvy</answerOptions>
+  <answerOptions rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Night blindness</answerOptions>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#hint_Q7_IodisedSalt">
+  <rdf:type rdf:resource="#Hint"/>
+  <rdfs:label xml:lang="en">hint for Q7_IodisedSalt</rdfs:label>
+  <hintText rdf:datatype="http://www.w3.org/2001/XMLSchema#string">This condition causes swelling in the neck.</hintText>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#T1_BuildBalancedLunch">
+  <rdf:type rdf:resource="#MealBuildingTask"/>
+  <assessesObjective rdf:resource="#LO4_BuildBalancedMeal"/>
+  <hasHint rdf:resource="#hint_T1_BuildBalancedLunch"/>
+  <targetsMisconception rdf:resource="#MC_VegetablesOptional"/>
+  <targetsMisconception rdf:resource="#MC_BigPlateIsBalanced"/>
+  <aboutFood rdf:resource="#eba"/>
+  <rdfs:label xml:lang="en">T1_BuildBalancedLunch</rdfs:label>
+  <questionText rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Build a balanced lunch that uses eba as the energy food.</questionText>
+  <correctAnswer rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Any meal the reasoner classifies as BalancedMeal</correctAnswer>
+  <difficultyLevel rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</difficultyLevel>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#hint_T1_BuildBalancedLunch">
+  <rdf:type rdf:resource="#Hint"/>
+  <rdfs:label xml:lang="en">hint for T1_BuildBalancedLunch</rdfs:label>
+  <hintText rdf:datatype="http://www.w3.org/2001/XMLSchema#string">You need protein, fat/oil and at least one fruit or vegetable to go with the eba.</hintText>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#learner_Ada">
+  <rdf:type rdf:resource="#Learner"/>
+  <hasMastered rdf:resource="#LO1_IdentifyFoodClasses"/>
+  <hasAttempt rdf:resource="#attempt_Ada_Q1"/>
+  <rdfs:label xml:lang="en">Ada (sample learner)</rdfs:label>
+  <learnerName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Ada</learnerName>
+  <ageYears rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">12</ageYears>
+  <masteryScore rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">0.25</masteryScore>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#attempt_Ada_Q1">
+  <rdf:type rdf:resource="#Attempt"/>
+  <attemptedQuestion rdf:resource="#Q1_GarriFoodClass"/>
+  <rdfs:label xml:lang="en">Ada's attempt at Q1</rdfs:label>
+  <isCorrect rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</isCorrect>
+  <attemptTime rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2026-12-10T10:00:00.000</attemptTime>
+</owl:NamedIndividual>
+
+<owl:AllDisjointClasses>
+  <owl:members rdf:parseType="Collection">
+    <rdf:Description rdf:about="#LearningObjective"/>
+    <rdf:Description rdf:about="#Question"/>
+    <rdf:Description rdf:about="#Hint"/>
+    <rdf:Description rdf:about="#Misconception"/>
+  </owl:members>
+</owl:AllDisjointClasses>
+
+<owl:AllDisjointClasses>
+  <owl:members rdf:parseType="Collection">
+    <rdf:Description rdf:about="#StarchyStaple"/>
+    <rdf:Description rdf:about="#Legume"/>
+    <rdf:Description rdf:about="#NutAndSeed"/>
+    <rdf:Description rdf:about="#Vegetable"/>
+    <rdf:Description rdf:about="#Fruit"/>
+    <rdf:Description rdf:about="#FishAndSeafood"/>
+    <rdf:Description rdf:about="#MeatAndPoultry"/>
+    <rdf:Description rdf:about="#Egg"/>
+    <rdf:Description rdf:about="#MilkAndDairy"/>
+    <rdf:Description rdf:about="#FatOilFood"/>
+    <rdf:Description rdf:about="#SaltAndCondiment"/>
+    <rdf:Description rdf:about="#SugarAndSweet"/>
+    <rdf:Description rdf:about="#Drink"/>
+    <rdf:Description rdf:about="#MixedDish"/>
+  </owl:members>
+</owl:AllDisjointClasses>
+
+<owl:AllDisjointClasses>
+  <owl:members rdf:parseType="Collection">
+    <rdf:Description rdf:about="#Carbohydrate"/>
+    <rdf:Description rdf:about="#Protein"/>
+    <rdf:Description rdf:about="#FatAndOil"/>
+    <rdf:Description rdf:about="#Vitamin"/>
+    <rdf:Description rdf:about="#Mineral"/>
+    <rdf:Description rdf:about="#Water"/>
+    <rdf:Description rdf:about="#DietaryFibre"/>
+  </owl:members>
+</owl:AllDisjointClasses>
+
+<owl:AllDisjointClasses>
+  <owl:members rdf:parseType="Collection">
+    <rdf:Description rdf:about="#Food"/>
+    <rdf:Description rdf:about="#Nutrient"/>
+    <rdf:Description rdf:about="#DeficiencyCondition"/>
+    <rdf:Description rdf:about="#Meal"/>
+    <rdf:Description rdf:about="#MealType"/>
+  </owl:members>
+</owl:AllDisjointClasses>
+
+<owl:AllDisjointClasses>
+  <owl:members rdf:parseType="Collection">
+    <rdf:Description rdf:about="#DomainConcept"/>
+    <rdf:Description rdf:about="#LearnerModelConcept"/>
+    <rdf:Description rdf:about="#TutoringConcept"/>
+  </owl:members>
+</owl:AllDisjointClasses>
+
+
+</rdf:RDF>
